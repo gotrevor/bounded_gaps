@@ -2,6 +2,7 @@ name = "bounded_gaps"
 version = "0.1.0"
 keywords = ["math"]
 defaultTargets = ["BoundedGaps"]
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -12,7 +13,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.33.1"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "BoundedGaps"
