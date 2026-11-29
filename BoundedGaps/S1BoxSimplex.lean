@@ -92,11 +92,12 @@ theorem box_product_eq_mkF_denominator {k J : ℕ} (c : Fin J → ℝ)
   have hmeas : MeasurableSet box := MeasurableSet.univ_pi (fun _ => measurableSet_Icc)
   have cont_term : ∀ (j j' : Fin J),
       Continuous (fun t : Fin k → ℝ => c j * c j' * ∏ i, (Fs j i (t i) * Fs j' i (t i))) :=
-    fun j j' => continuous_const.mul (continuous_finset_prod _
-      (fun i _ => ((hcont j i).mul (hcont j' i)).comp (continuous_apply i)))
+    fun j j' => Continuous.mul (f := fun _ => c j * c j')
+      (g := fun t : Fin k → ℝ => ∏ i, (Fs j i (t i) * Fs j' i (t i))) continuous_const
+      (continuous_finsetProd _ (fun i _ => ((hcont j i).mul (hcont j' i)).comp (continuous_apply i)))
   have cont_inner : ∀ (j : Fin J),
       Continuous (fun t : Fin k → ℝ => ∑ j', c j * c j' * ∏ i, (Fs j i (t i) * Fs j' i (t i))) :=
-    fun j => continuous_finset_sum _ (fun j' _ => cont_term j j')
+    fun j => continuous_finsetSum _ (fun j' _ => cont_term j j')
   have hInt_term : ∀ (j j' : Fin J),
       IntegrableOn (fun t : Fin k → ℝ => c j * c j' * ∏ i, (Fs j i (t i) * Fs j' i (t i))) box :=
     fun j j' => (cont_term j j').continuousOn.integrableOn_compact
@@ -114,9 +115,9 @@ theorem box_product_eq_mkF_denominator {k J : ℕ} (c : Fin J → ℝ)
     rw [Finset.prod_mul_distrib]; ring
   symm
   rw [MeasureTheory.setIntegral_congr_fun hmeas (fun t _ => hsq t),
-      MeasureTheory.integral_finset_sum _ (fun j _ => hInt_inner j)]
+      MeasureTheory.integral_finsetSum _ (fun j _ => hInt_inner j)]
   refine Finset.sum_congr rfl (fun j _ => ?_)
-  rw [MeasureTheory.integral_finset_sum _ (fun j' _ => hInt_term j j')]
+  rw [MeasureTheory.integral_finsetSum _ (fun j' _ => hInt_term j j')]
   refine Finset.sum_congr rfl (fun j' _ => ?_)
   rw [MeasureTheory.integral_const_mul, hbox,
     setIntegral_box_prod (fun i => fun x => Fs j i x * Fs j' i x)]

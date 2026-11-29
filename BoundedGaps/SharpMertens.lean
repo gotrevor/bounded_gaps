@@ -92,7 +92,7 @@ lemma idG_prime_pow {p : ℕ} (hp : p.Prime) (i : ℕ) :
   rw [hg, gMoebiusSqTotient_prime_pow hp]
   rcases i with _ | _ | i
   · simp
-  · rw [if_neg (by norm_num), if_pos rfl, if_neg (by norm_num), if_pos rfl, pow_one, mul_one_div]
+  · rw [ite_eq_right (by norm_num), ite_eq_left rfl, ite_eq_right (by norm_num), ite_eq_left rfl, pow_one, mul_one_div]
   · simp
 
 /-- Reduced value `idG(p^0)=1`. -/
@@ -102,7 +102,7 @@ lemma idG_pp1 {p : ℕ} (hp : p.Prime) : idG (p ^ 1) = (p : ℝ) / ((p : ℝ) - 
   rw [idG_prime_pow hp]; norm_num
 /-- Reduced value `idG(p^i)=0` for `i ≥ 2`. -/
 lemma idG_pp_ge2 {p : ℕ} (hp : p.Prime) {i : ℕ} (hi : 2 ≤ i) : idG (p ^ i) = 0 := by
-  rw [idG_prime_pow hp, if_neg (by omega), if_neg (by omega)]
+  rw [idG_prime_pow hp, ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- **Recurrence for `B` on prime powers**: `B(p^{i+1}) = idG(p^{i+1}) − idG(p^i)`. -/
 lemma BSharp_prime_pow_succ {p : ℕ} (hp : p.Prime) (i : ℕ) :
@@ -665,7 +665,7 @@ theorem sum_gabs_divisors_primorial_sq_le (N : ℕ) :
         rw [hMfact]; exact hGmult.map_prod (fun p => p ^ 2) S hcop
     _ = ∏ p ∈ S, (1 + 2 / ((p : ℝ) * ((p : ℝ) - 1))) := Finset.prod_congr rfl hlocal
     _ ≤ ∏ p ∈ S, Real.exp (2 / ((p : ℝ) * ((p : ℝ) - 1))) := by
-        apply Finset.prod_le_prod
+        apply Finset.prod_le_prod₀
         · exact fun p hp => by linarith [hpos_term p hp]
         · exact fun p _ => by rw [add_comm]; exact Real.add_one_le_exp _
     _ = Real.exp (∑ p ∈ S, 2 / ((p : ℝ) * ((p : ℝ) - 1))) :=
@@ -878,7 +878,7 @@ lemma primorial_sq_primeFactors (N : ℕ) :
   · rintro ⟨hpr, hpd, _⟩
     refine ⟨?_, hpr⟩
     rw [show primorial N = ∏ q ∈ (Finset.range (N + 1)).filter Nat.Prime, q from rfl,
-        hpr.prime.dvd_finset_prod_iff] at hpd
+        hpr.prime.dvd_finsetProd_iff] at hpd
     obtain ⟨q, hqS, hpq⟩ := hpd
     have hq : q.Prime := (Finset.mem_filter.mp hqS).2
     rw [(Nat.prime_dvd_prime_iff_eq hpr hq).mp hpq]
@@ -1161,7 +1161,7 @@ theorem r_e_tendsto_gamma (e : ℕ) (he : 1 ≤ e) :
     have hharm : (∑ m ∈ Finset.Icc 1 (N / e), (1 : ℝ) / m) = (harmonic (N / e) : ℝ) :=
       (BoundedGaps.Mertens.harmonic_eq_icc_sum (N / e)).symm
     have hM0 : N / e ≠ 0 := by omega
-    simp only [Real.eulerMascheroniSeq', if_neg hM0]
+    simp only [Real.eulerMascheroniSeq', ite_eq_right hM0]
     rw [hharm]
     have hlog : Real.log ((N / e : ℕ) : ℝ) ≤ Real.log ((N : ℝ) / (e : ℝ)) :=
       Real.log_le_log hMpos hcastle
@@ -1200,7 +1200,7 @@ theorem R_tendsto_gamma :
       refine hlim.congr' ?_
       filter_upwards [eventually_ge_atTop e] with N hN
       simp only [hrfun]
-      rw [if_pos (Finset.mem_Icc.mpr ⟨he, hN⟩)]
+      rw [ite_eq_left (Finset.mem_Icc.mpr ⟨he, hN⟩)]
   have hbound : ∀ᶠ N in atTop, ∀ e, ‖rfun N e‖ ≤ ‖bAF e‖ := by
     refine Eventually.of_forall (fun N e => ?_)
     simp only [hrfun]
@@ -1225,10 +1225,10 @@ theorem R_tendsto_gamma :
     rw [tsum_mul_right, tsum_bAF_eq_one summable_norm_bAF, one_mul]
   rw [hg] at hfinal
   refine hfinal.congr (fun N => ?_)
-  rw [tsum_eq_sum (s := Finset.Icc 1 N) (fun e he => by simp only [hrfun]; rw [if_neg he])]
+  rw [tsum_eq_sum (s := Finset.Icc 1 N) (fun e he => by simp only [hrfun]; rw [ite_eq_right he])]
   apply Finset.sum_congr rfl
   intro e he
-  simp only [hrfun]; rw [if_pos he, hrterm]
+  simp only [hrfun]; rw [ite_eq_left he, hrterm]
 
 /-- **The log-weighted term `Q(N) → ∑'_e b(e)·log e`** (a convergent constant, since
 `∑|b(e)|·|log e| < ∞`). -/
@@ -1287,8 +1287,8 @@ theorem P_minus_one_mul_log_tendsto_zero :
     rw [hbridgeP N]; linarith
   rw [Real.norm_eq_abs, hPtail, neg_mul, abs_neg, abs_mul, abs_of_nonneg hlogN]
   have hnormtail_sum : Summable (fun i => ‖bAF (i + (N + 1))‖) :=
-    (summable_nat_add_iff (N + 1)).mpr summable_norm_bAF
-  have htailsum : Summable (fun i => h (i + (N + 1))) := (summable_nat_add_iff (N + 1)).mpr hsumh
+    (summable_nat_add_iff (f := fun n => ‖bAF n‖) (N + 1)).mpr summable_norm_bAF
+  have htailsum : Summable (fun i => h (i + (N + 1))) := (summable_nat_add_iff (f := h) (N + 1)).mpr hsumh
   calc |∑' i, bAF (i + (N + 1))| * Real.log N
       ≤ (∑' i, ‖bAF (i + (N + 1))‖) * Real.log N := by
         apply mul_le_mul_of_nonneg_right _ hlogN

@@ -18,9 +18,9 @@ contour-free assembly:
 
 * each coordinate factor `quadForm W Fs_{j,i} Fs_{j',i} N / log N → (φW/W)·∫₀¹ Fs_{j,i}·Fs_{j',i}`
   (`S1YSpace.yspace_sieve_quadform_bilinear_tendsto`, conditional only on the W-coprime base `hBaseW`);
-* the product over the `k` coordinates converges to the product of limits (`tendsto_finset_prod`),
+* the product over the `k` coordinates converges to the product of limits (`tendsto_finsetProd`),
   pulling out `(φW/W)^k`;
-* the `(j,j')` double sum converges (`tendsto_finset_sum`);
+* the `(j,j')` double sum converges (`tendsto_finsetSum`);
 * the resulting box constant `∑_{j,j'} c_j c_{j'} ∏_i ∫₀¹ Fs_{j,i}·Fs_{j',i}` equals the *simplex*
   denominator `mkF_denominator k F` (`S1BoxSimplex.box_product_eq_mkF_denominator`, using `F`'s
   simplex support).
@@ -62,7 +62,7 @@ theorem intervalIntegral_eq_setIntegral_Icc (g : ℝ → ℝ) :
     (∫ u in (0:ℝ)..1, g u) = ∫ x in Set.Icc (0:ℝ) 1, g x := by
   rw [MeasureTheory.integral_Icc_eq_integral_Ioc,
       intervalIntegral.intervalIntegral_eq_integral_uIoc,
-      Set.uIoc_of_le (by norm_num : (0:ℝ) ≤ 1), if_pos (by norm_num : (0:ℝ) ≤ 1), one_smul]
+      Set.uIoc_of_le (by norm_num : (0:ℝ) ≤ 1), ite_eq_left (by norm_num : (0:ℝ) ≤ 1), one_smul]
 
 /-- Thin wrapper: `quadForm W F₁ F₂ N / log N → (φW/W)·∫₀¹F₁F₂` (= the existing bilinear tendsto with
 the `quadForm` def folded). -/
@@ -92,8 +92,8 @@ theorem quadForm_eq_muphi_sum (W : ℕ) (F : ℝ → ℝ) (N : ℕ) :
 `F = ∑_j c_j ∏_i Fs_{j,i}` simplex-supported with `Fs ∈ ContDiff ℝ 1`, the product over coordinates
 of the 1-D y-space bilinear forms, summed over `(j,j')` and normalised by `(log N)^k`, converges to
 `(φW/W)^k · ∫_{simplex} F²`. Each coordinate factor `→ (φW/W)∫Fs_{j,i}Fs_{j',i}`
-(`quadForm_div_log_tendsto`); the product over `i` (`tendsto_finset_prod`), the `(j,j')` sum
-(`tendsto_finset_sum`), and the box→simplex bridge (`box_product_eq_mkF_denominator`) assemble it.
+(`quadForm_div_log_tendsto`); the product over `i` (`tendsto_finsetProd`), the `(j,j')` sum
+(`tendsto_finsetSum`), and the box→simplex bridge (`box_product_eq_mkF_denominator`) assemble it.
 -/
 theorem yspace_kd_box_product_tendsto {k J : ℕ} {W : ℕ} (c : Fin J → ℝ)
     (Fs : Fin J → Fin k → ℝ → ℝ) (hFs : ∀ j i, ContDiff ℝ 1 (Fs j i))
@@ -110,7 +110,7 @@ theorem yspace_kd_box_product_tendsto {k J : ℕ} {W : ℕ} (c : Fin J → ℝ)
       (fun N : ℕ => ∏ i, (quadForm W (Fs j i) (Fs j' i) N / Real.log N)) atTop
       (nhds (∏ i : Fin k, (W.totient : ℝ) / W * ∫ u in (0:ℝ)..1, Fs j i u * Fs j' i u)) := by
     intro j j'
-    exact tendsto_finset_prod _ (fun i _ =>
+    exact tendsto_finsetProd _ (fun i _ =>
       quadForm_div_log_tendsto (hFs j i) (hFs j' i) hBaseW)
   -- pull out (φW/W)^k from the coordinate product, scale by c j c j'
   have hjj : ∀ j j' : Fin J, Tendsto
@@ -151,6 +151,6 @@ theorem yspace_kd_box_product_tendsto {k J : ℕ} {W : ℕ} (c : Fin J → ℝ)
     refine Finset.sum_congr rfl (fun j' _ => ?_)
     ring
   rw [hsumfun, ← hval]
-  exact tendsto_finset_sum _ (fun j _ => tendsto_finset_sum _ (fun j' _ => hjj j j'))
+  exact tendsto_finsetSum _ (fun j _ => tendsto_finsetSum _ (fun j' _ => hjj j j'))
 
 end BoundedGaps.S1KDBox

@@ -40,7 +40,7 @@ import BoundedGaps.Basic
 
 -- These are finite, decidable checks on concrete data; `native_decide` is the
 -- right tool here, but we acknowledge it trusts the Lean compiler.
-set_option linter.style.nativeDecide false
+set_option linter.style.native false
 
 namespace BoundedGaps.Engelsma
 

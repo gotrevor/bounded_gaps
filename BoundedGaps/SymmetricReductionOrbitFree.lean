@@ -70,9 +70,9 @@ lemma tableToMultiset_count_mem (T : CTable α β)
   rw [Finset.sum_eq_single v₀]
   · rw [Multiset.count_sum']
     rw [Finset.sum_eq_single b₀]
-    · rw [Multiset.count_replicate, if_pos rfl]
+    · rw [Multiset.count_replicate, ite_eq_left rfl]
     · intro b _ hb
-      rw [Multiset.count_replicate, if_neg]
+      rw [Multiset.count_replicate, ite_eq_right]
       intro h
       exact hb (Subtype.ext (congrArg Prod.snd h))
     · intro h; exact absurd (Finset.mem_univ b₀) h
@@ -80,7 +80,7 @@ lemma tableToMultiset_count_mem (T : CTable α β)
     rw [Multiset.count_sum']
     apply Finset.sum_eq_zero
     intro b _
-    rw [Multiset.count_replicate, if_neg]
+    rw [Multiset.count_replicate, ite_eq_right]
     intro h
     exact hv (Subtype.ext (congrArg Prod.fst h))
   · intro h; exact absurd (Finset.mem_univ v₀) h
@@ -152,7 +152,7 @@ lemma tableToMultiset_count_not_mem (T : CTable α β) (c d : ℕ)
   apply Finset.sum_eq_zero; intro v _
   rw [Multiset.count_sum']
   apply Finset.sum_eq_zero; intro b _
-  rw [Multiset.count_replicate, if_neg]
+  rw [Multiset.count_replicate, ite_eq_right]
   intro heq
   rw [Prod.mk.injEq] at heq
   rcases h with h | h
@@ -2364,7 +2364,9 @@ lemma permSum_perm_invariant {n : ℕ} (w c : Fin n → ℕ) (π : Equiv.Perm (F
 
 lemma succAbove_val {n : ℕ} (j : Fin (n + 1)) (x : Fin n) :
     (Fin.succAbove j x).val = if x.val < j.val then x.val else x.val + 1 := by
-  rcases lt_or_ge (x.castSucc) j with h | h
+  -- v4.36 port: `lt_or_ge` on `Fin` now pulls in `Classical.choice`; the `Nat` split keeps
+  -- this lemma's axiom footprint unchanged.
+  obtain h | h : x.castSucc < j ∨ j ≤ x.castSucc := Nat.lt_or_ge x.val j.val
   · rw [Fin.succAbove_of_castSucc_lt j x h]
     have : x.val < j.val := h
     simp [this, Fin.coe_castSucc]
@@ -2377,8 +2379,8 @@ lemma eraseIdx_getD (Lb : List ℕ) (m i : ℕ) :
     (Lb.eraseIdx m).getD i 0 = if i < m then Lb.getD i 0 else Lb.getD (i + 1) 0 := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD]
   by_cases h : i < m
-  · rw [if_pos h, List.getElem?_eraseIdx_of_lt h]
-  · rw [if_neg h, List.getElem?_eraseIdx_of_ge (by omega)]
+  · rw [ite_eq_left h, List.getElem?_eraseIdx_of_lt h]
+  · rw [ite_eq_right h, List.getElem?_eraseIdx_of_ge (by omega)]
 
 lemma ofParts_comp_succAbove {n : ℕ} (Lb : List ℕ) (j : Fin (n + 1)) :
     (fun x : Fin n => ofParts Lb (Fin.succAbove j x)) = ofParts (Lb.eraseIdx j.val) := by
@@ -2939,7 +2941,7 @@ theorem matchNumSum_cons_eq' (a : ℕ) (La Lb : List ℕ) (k : ℕ) :
       from List.map_congr_left (fun j hj => by
         rw [List.mem_range] at hj
         rw [hbranch (a + Lb.getD j 0).factorial 1 (Lb.eraseIdx j) (gWeight a (Lb.getD j 0))
-          (by rw [List.length_eraseIdx, if_pos hj]; simp only [List.length_cons]; omega)]
+          (by rw [List.length_eraseIdx, ite_eq_left hj]; simp only [List.length_cons]; omega)]
         ring)]
   rw [← sum_range_eq_list]
   conv_rhs => rw [mul_add, Finset.mul_sum]
@@ -3605,8 +3607,8 @@ theorem Mk_gt_of_symWeight_witness_match_parts {n : ℕ}
     have hsp := Classical.choose_spec hex
     have hcceq : Classical.choose hex = lc := hinj hsp.1 hlc hsp.2
     refine ⟨?_, ?_⟩
-    · simp only [partsInv, dif_pos hex, hcceq]
-    · simp only [coefInv, dif_pos hex, hcceq]
+    · simp only [partsInv, dite_eq_left hex, hcceq]
+    · simp only [coefInv, dite_eq_left hex, hcceq]
   -- `hP` for `_witness_match`.
   have hP : ∀ a ∈ R, a = ofParts (partsInv LCs a) ∧
       (∀ x ∈ partsInv LCs a, 0 < x) ∧ (partsInv LCs a).length ≤ n + 1 := by

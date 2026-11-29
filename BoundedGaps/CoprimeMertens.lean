@@ -42,7 +42,7 @@ theorem per_term (p m : ℕ) (hp : p.Prime) :
       = (1 / ((p : ℝ) - 1))
         * (if Nat.Coprime m p then (moebius m : ℝ) ^ 2 / (Nat.totient m : ℝ) else 0) := by
   by_cases hc : Nat.Coprime m p
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     have hcpm : Nat.Coprime p m := hc.symm
     have hmu : (moebius (p * m) : ℝ) = (moebius p : ℝ) * (moebius m : ℝ) := by
       have := ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime hcpm
@@ -55,7 +55,7 @@ theorem per_term (p m : ℕ) (hp : p.Prime) :
       linarith
     rw [hmu, hp1, hphi, Nat.cast_mul, Nat.cast_pred hp.pos]
     field_simp
-  · rw [if_neg hc]
+  · rw [ite_eq_right hc]
     have hpdvdm : p ∣ m := by
       rw [Nat.coprime_comm, hp.coprime_iff_not_dvd] at hc; exact not_not.mp hc
     have hnsf : ¬ Squarefree (p * m) := by
@@ -132,18 +132,18 @@ theorem per_term_general (p m V : ℕ) (hp : p.Prime) (hpV : Nat.Coprime p V) :
   unfold gMuSqTotientCoprime
   by_cases hcm : Nat.Coprime m V
   · have hpmV : Nat.Coprime (p * m) V := Nat.coprime_mul_iff_left.mpr ⟨hpV, hcm⟩
-    rw [if_pos hpmV]
+    rw [ite_eq_left hpmV]
     have hpt := per_term p m hp
     rw [gMoebiusSqTotient_apply, hpt]
     by_cases hcp : Nat.Coprime m p
     · have hmpV : Nat.Coprime m (p * V) := Nat.coprime_mul_iff_right.mpr ⟨hcp, hcm⟩
-      rw [if_pos hmpV, if_pos hcp, gMoebiusSqTotient_apply]
+      rw [ite_eq_left hmpV, ite_eq_left hcp, gMoebiusSqTotient_apply]
     · have hnmpV : ¬ Nat.Coprime m (p * V) := fun h => hcp (Nat.coprime_mul_iff_right.mp h).1
-      rw [if_neg hnmpV, if_neg hcp, mul_zero]
+      rw [ite_eq_right hnmpV, ite_eq_right hcp, mul_zero]
   · have hnpmV : ¬ Nat.Coprime (p * m) V := fun h => hcm (Nat.coprime_mul_iff_left.mp h).2
-    rw [if_neg hnpmV]
+    rw [ite_eq_right hnpmV]
     have hnmpV : ¬ Nat.Coprime m (p * V) := fun h => hcm (Nat.coprime_mul_iff_right.mp h).2
-    rw [if_neg hnmpV, mul_zero]
+    rw [ite_eq_right hnmpV, mul_zero]
 
 /-- **General single-prime coprime recursion** (the inductive step toward `hBaseW`). For `p`
 prime with `p ∤ V`,
@@ -162,12 +162,12 @@ theorem coprime_mertens_recursion_general (p V : ℕ) (hp : p.Prime)
     unfold gMuSqTotientCoprime
     have hcp : Nat.Coprime n p := (Nat.coprime_comm.mp ((hp.coprime_iff_not_dvd).mpr hn))
     by_cases hcv : Nat.Coprime n V
-    · rw [if_pos (Nat.coprime_mul_iff_right.mpr ⟨hcp, hcv⟩), if_pos hcv]
-    · rw [if_neg (fun h => hcv (Nat.coprime_mul_iff_right.mp h).2), if_neg hcv]
+    · rw [ite_eq_left (Nat.coprime_mul_iff_right.mpr ⟨hcp, hcv⟩), ite_eq_left hcv]
+    · rw [ite_eq_right (fun h => hcv (Nat.coprime_mul_iff_right.mp h).2), ite_eq_right hcv]
   have hzero : ∀ n, p ∣ n → gMuSqTotientCoprime (p * V) n = 0 := by
     intro n hn
     unfold gMuSqTotientCoprime
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h
     have hcp : Nat.Coprime n p := (Nat.coprime_mul_iff_right.mp h).1
     exact absurd hn ((hp.coprime_iff_not_dvd).mp hcp.symm)
@@ -180,8 +180,8 @@ theorem coprime_mertens_recursion_general (p V : ℕ) (hp : p.Prime)
     apply Finset.sum_congr rfl
     intro n _
     by_cases hpd : p ∣ n
-    · rw [if_neg (not_not.mpr hpd), hzero n hpd]
-    · rw [if_pos hpd, hcoe n hpd]
+    · rw [ite_eq_right (not_not.mpr hpd), hzero n hpd]
+    · rw [ite_eq_left hpd, hcoe n hpd]
   -- hB : ∑_{p∣n} gV = (1/(p-1)) ∑_{n≤N/p} g_{pV}
   have hB : ∑ n ∈ (Finset.Icc 1 N).filter (fun n => p ∣ n), gMuSqTotientCoprime V n
       = (1 / ((p : ℝ) - 1)) * ∑ n ∈ Finset.Icc 1 (N / p), gMuSqTotientCoprime (p * V) n := by

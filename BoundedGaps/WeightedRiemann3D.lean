@@ -73,7 +73,11 @@ lemma phi2_continuous (G H : ℝ → ℝ) (hG : Continuous G) (hH : Continuous H
       (fun p : ℝ × ℝ => ∫ y in (0 : ℝ)..p.2, (fun s y => G y * Phi H (s + y)) p.1 y) :=
     intervalIntegral.continuous_parametric_primitive_of_continuous
       (μ := volume) (a₀ := (0 : ℝ)) huncurry
-  exact hpar.comp (continuous_id.prodMk (continuous_const.sub continuous_id))
+  have hsl : Continuous (fun s : ℝ => (s, 1 - s)) :=
+    continuous_id.prodMk (Continuous.sub (f := fun _ => (1 : ℝ)) (g := fun s : ℝ => s)
+      continuous_const continuous_id)
+  unfold Phi2
+  simpa only [Function.comp_def] using hpar.comp hsl
 
 /-- **Change of variables for `Φ₂`.** `Φ₂(1-t) = t²·∫₀¹ G(t x)·(∫₀^{1-x} H(t y) dy) dx` for `t ≠ 0`.
 Two nested linear substitutions `u = t x`, `v = t y` (via `mul_integral_comp_mul_left`); the `t²`

@@ -109,7 +109,7 @@ theorem base_one :
       = BoundedGaps.SingularSeries.gMoebiusSqTotient n := by
     intro n
     unfold BoundedGaps.WeightedMertens.gMuSqTotientCoprime
-    rw [if_pos (Nat.coprime_one_right n)]
+    rw [ite_eq_left (Nat.coprime_one_right n)]
   simp only [heq]
   exact BoundedGaps.SharpMertens.sharp_mertens_unconditional
 

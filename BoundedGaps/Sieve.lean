@@ -279,8 +279,6 @@ theorem pigeonhole_bridge {k : ℕ} (H : List ℕ) (hLen : H.length = k) (m n : 
       = H.countP (fun h => (n + h).Prime) := by
     rw [← card_fin_filter_eq_countP H hLen (fun h => decide ((n + h).Prime))]
     congr 1
-    apply Finset.filter_congr
-    intro i _; simp [hP]
   omega
 
 /-- Main-term ratio identity: `betaMainTerm = alphaMainTerm · log x`
@@ -683,7 +681,7 @@ theorem isCompact_simplex (k : ℕ) : IsCompact (simplex k) := by
     rw [heq]
     refine IsClosed.inter (isClosed_iInter fun i => ?_) ?_
     · exact isClosed_le continuous_const (continuous_apply i)
-    · exact isClosed_le (continuous_finset_sum _ fun i _ => continuous_apply i) continuous_const
+    · exact isClosed_le (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const
   · -- bounded: simplex ⊆ closedBall 0 1
     apply (Metric.isBounded_closedBall (x := (0 : Fin k → ℝ)) (r := 1)).subset
     intro t ht
@@ -723,7 +721,7 @@ theorem MkSet_nonempty (k : ℕ) (hk : 2 ≤ k) : (MkSet k).Nonempty := by
   set F : (Fin k → ℝ) → ℝ := fun t => ∏ i : Fin k, b (t i) with hFdef
   -- smoothness: a finite product of the smooth factors t ↦ b (t i)
   have hfac : ∀ i : Fin k, ContDiff ℝ ∞ (⇑b ∘ fun t : (Fin k → ℝ) => t i) :=
-    fun i => b.contDiff.comp (contDiff_apply ℝ ℝ i)
+    fun i => b.contDiff.comp (contDiff_apply ℝ (fun _ => ℝ) i)
   have hF_smooth : ContDiff ℝ ∞ F := by
     rw [contDiff_iff_contDiffAt]; intro x
     exact contDiffAt_prod (fun i _ => (hfac i).contDiffAt)
@@ -1140,7 +1138,7 @@ theorem MkSet_truncated_nonempty (k : ℕ) (hk : 2 ≤ k) (α : ℝ) (hα : 0 < 
   have hrOut : b.rOut = K/4 := by rw [hbdef]
   set F : (Fin k → ℝ) → ℝ := fun t => ∏ i : Fin k, b (t i) with hFdef
   have hfac : ∀ i : Fin k, ContDiff ℝ ∞ (⇑b ∘ fun t : (Fin k → ℝ) => t i) :=
-    fun i => b.contDiff.comp (contDiff_apply ℝ ℝ i)
+    fun i => b.contDiff.comp (contDiff_apply ℝ (fun _ => ℝ) i)
   have hF_smooth : ContDiff ℝ ∞ F := by
     rw [contDiff_iff_contDiffAt]; intro x
     exact contDiffAt_prod (fun i _ => (hfac i).contDiffAt)
@@ -1328,7 +1326,7 @@ private theorem simplex_isClosed (k : ℕ) : IsClosed (simplex k) := by
   refine IsClosed.inter ?_ ?_
   · exact isClosed_iInter (fun i => isClosed_Ici.preimage (continuous_apply i))
   · have h_cont : Continuous (fun (t : Fin k → ℝ) => ∑ i, t i) :=
-      continuous_finset_sum Finset.univ (fun i _ => continuous_apply i)
+      continuous_finsetSum Finset.univ (fun i _ => continuous_apply i)
     exact isClosed_Iic.preimage h_cont
 
 /-- The standard simplex is contained in $[0, 1]^k$, hence bounded.
@@ -1397,7 +1395,7 @@ theorem isCompact_simplex_eps (k : ℕ) (ε : ℝ) : IsCompact (simplex_eps k ε
     rw [heq]
     refine IsClosed.inter (isClosed_iInter fun i => ?_) ?_
     · exact isClosed_le continuous_const (continuous_apply i)
-    · exact isClosed_le (continuous_finset_sum _ fun i _ => continuous_apply i) continuous_const
+    · exact isClosed_le (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const
   · apply (Metric.isBounded_closedBall (x := (0 : Fin k → ℝ)) (r := max (1 + ε) 0)).subset
     intro t ht
     simp only [simplex_eps, Set.mem_setOf_eq] at ht
@@ -1418,7 +1416,7 @@ theorem isClosed_simplex_shrunk (k : ℕ) (ε : ℝ) : IsClosed (simplex_shrunk 
   rw [heq]
   refine IsClosed.inter (isClosed_iInter fun i => ?_) ?_
   · exact isClosed_le continuous_const (continuous_apply i)
-  · exact isClosed_le (continuous_finset_sum _ fun i _ => continuous_apply i) continuous_const
+  · exact isClosed_le (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const
 
 open MeasureTheory Set in
 /-- **Each ε-flavored Maynard marginal is bounded: `J_{i,1-ε}(F) ≤ max(1+ε,0)·I_ε(F)`.**
@@ -2123,7 +2121,7 @@ theorem contDiff_tensor_sum {k : ℕ} {I : Type*} [Fintype I]
     (a : (Fin k → I) → ℝ) (g : I → ℝ → ℝ) (hg : ∀ m, ContDiff ℝ ∞ (g m)) :
     ContDiff ℝ ∞ (fun t : Fin k → ℝ => ∑ φ : (Fin k → I), a φ * ∏ i : Fin k, g (φ i) (t i)) := by
   refine ContDiff.sum (fun φ _ => ?_)
-  exact contDiff_const.mul (contDiff_prod (fun i _ => (hg (φ i)).comp (contDiff_apply ℝ ℝ i)))
+  exact contDiff_const.mul (contDiff_prod (fun i _ => (hg (φ i)).comp (contDiff_apply ℝ (fun _ => ℝ) i)))
 
 /-- **1-D smooth partition of unity** (the residual analytic input to the
 box-tensor density). With the smooth transition `σ = Real.smoothTransition`

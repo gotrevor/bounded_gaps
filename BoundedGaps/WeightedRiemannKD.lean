@@ -89,7 +89,13 @@ lemma nestedPhi_continuous : ∀ (Gs : List (ℝ → ℝ)), (∀ g ∈ Gs, Conti
         (hg.comp continuous_snd).mul (hgs.comp (continuous_fst.add continuous_snd))
       have hpar := intervalIntegral.continuous_parametric_primitive_of_continuous
         (μ := volume) (a₀ := (0 : ℝ)) huncurry
-      exact hpar.comp (continuous_id.prodMk (continuous_const.sub continuous_id))
+      have hsl : Continuous (fun s : ℝ => (s, 1 - s)) :=
+        continuous_id.prodMk (Continuous.sub (f := fun _ => (1 : ℝ)) (g := fun s : ℝ => s)
+          continuous_const continuous_id)
+      have hfun : nestedPhi (g :: gs) = fun s => ∫ y in (0 : ℝ)..(1 - s), g y * nestedPhi gs (s + y) :=
+        funext (nestedPhi_cons g gs)
+      rw [hfun]
+      simpa only [Function.comp_def] using hpar.comp hsl
 
 /-- **Base case of the generic limit.** For the empty list, `nestedLogSum R [] R / (log R)^0 = 1`
 converges to `nestedPhi [] 0 = 1`. -/

@@ -768,8 +768,8 @@ theorem sum_restrict_offdiag_vanish {ι : Type*} (s : Finset ι) (weight val : �
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl (fun P hP => ?_)
   by_cases h : diag P
-  · rw [if_pos h]
-  · rw [if_neg h, hvanish P hP h, mul_zero]
+  · rw [ite_eq_left h]
+  · rw [ite_eq_right h, hvanish P hP h, mul_zero]
 
 /-- **Sub-step (c) entry — the GPY 1-D diagonalization identity.**
 The Selberg quadratic form on a finite set `T` of positive integers,
@@ -889,13 +889,13 @@ theorem gpy_yvar_substitution (T : Finset ℕ) (g : ℕ → ℝ) (r : ℕ) (hr :
   rw [hreindex, Finset.mul_sum, Finset.sum_filter]
   refine Finset.sum_congr rfl (fun s _ => ?_)
   by_cases hcop : Nat.Coprime r s
-  · rw [if_pos hcop, (ArithmeticFunction.isMultiplicative_moebius).map_mul_of_coprime hcop]
+  · rw [ite_eq_left hcop, (ArithmeticFunction.isMultiplicative_moebius).map_mul_of_coprime hcop]
     by_cases hs0 : s = 0
     · simp [hs0]
     · have hsR : (s : ℝ) ≠ 0 := by exact_mod_cast hs0
       push_cast
       field_simp
-  · rw [if_neg hcop]
+  · rw [ite_eq_right hcop]
     have hnsf : ¬ Squarefree (r * s) := by
       have hgcd : Nat.gcd r s ≠ 1 := hcop
       obtain ⟨p, hp, hpg⟩ := Nat.exists_prime_and_dvd hgcd
@@ -1039,8 +1039,8 @@ theorem gpy_diagonalize_moebius_squarefree (T R : Finset ℕ) (g : ℕ → ℝ)
   rw [gpy_diagonalize_moebius T R g hT hR, Finset.sum_filter]
   refine Finset.sum_congr rfl (fun r _ => ?_)
   by_cases h : Squarefree r
-  · rw [if_pos h]
-  · rw [if_neg h, gpy_yvar_eq_zero_of_not_squarefree T g r h]
+  · rw [ite_eq_left h]
+  · rw [ite_eq_right h, gpy_yvar_eq_zero_of_not_squarefree T g r h]
     ring
 
 /-- **Diagonal Selberg form, asymptotic-ready (squarefree `r`, `y_r`
@@ -1519,8 +1519,8 @@ theorem gpy_diagonalize_moebius_bilinear_squarefree (T R : Finset ℕ) (g₁ g�
   rw [gpy_diagonalize_moebius_bilinear T R g₁ g₂ hT hR, Finset.sum_filter]
   refine Finset.sum_congr rfl (fun r _ => ?_)
   by_cases h : Squarefree r
-  · rw [if_pos h]
-  · rw [if_neg h, gpy_yvar_eq_zero_of_not_squarefree T g₁ r h]
+  · rw [ite_eq_left h]
+  · rw [ite_eq_right h, gpy_yvar_eq_zero_of_not_squarefree T g₁ r h]
     ring
 
 /-- **Bilinear diagonal Selberg form, asymptotic-ready** (cross `j ≠ j'` block).
@@ -2025,7 +2025,7 @@ theorem diagonal_weight_le_count {k : ℕ} (D : Fin k → Finset ℕ) (F : (Fin 
       ≤ ∑ _d ∈ (Fintype.piFinset D).filter (fun d => (∏ i : Fin k, (d i : ℝ)) ≤ R), C ^ 2 := by
         refine Finset.sum_le_sum (fun d _ => ?_)
         have hmu : ∏ i : Fin k, ((moebius (d i) : ℝ)) ^ 2 ≤ 1 :=
-          Finset.prod_le_one (fun i _ => sq_nonneg _) (fun i _ => hmu1 (d i))
+          Finset.prod_le_one₀ (fun i _ => sq_nonneg _) (fun i _ => hmu1 (d i))
         have hF2 : (F (fun i => Real.log (d i) / Real.log R)) ^ 2 ≤ C ^ 2 := by
           rw [← sq_abs]
           exact pow_le_pow_left₀ (abs_nonneg _) (hC _) 2
@@ -2122,7 +2122,7 @@ theorem hyperbola_count_le (k : ℕ) (hk : 1 ≤ k) (N : ℕ) (hN : 1 ≤ N) :
           rw [Finset.mem_Icc]
           refine ⟨(hmem i.succ).1, ?_⟩
           calc Fin.tail d i ≤ ∏ i' : Fin (j+1), Fin.tail d i' :=
-                Finset.single_le_prod' (fun i' _ => (hmem i'.succ).1) (Finset.mem_univ i)
+                Finset.single_le_prod (fun i' _ => (hmem i'.succ).1) (Finset.mem_univ i)
             _ ≤ M := hprodM
         · intro d' hd'
           simp only [Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_Icc] at hd'
@@ -2219,7 +2219,7 @@ theorem lattice_count_le_hyperbola {k : ℕ} (hk : 1 ≤ k) (D : Fin k → Finse
     rw [Finset.mem_Icc]
     refine ⟨hd1 i, ?_⟩
     calc d i ≤ ∏ i' : Fin k, d i' :=
-          Finset.single_le_prod' (fun i' _ => hd1 i') (Finset.mem_univ i)
+          Finset.single_le_prod (fun i' _ => hd1 i') (Finset.mem_univ i)
       _ ≤ N := hprodN
   calc (((Fintype.piFinset D).filter
           (fun d => (∏ i : Fin k, (d i : ℝ)) ≤ R)).card : ℝ)
@@ -2300,7 +2300,7 @@ theorem inner_moebius_collapse (r s : ℕ) (hs : 1 ≤ s) (hrs : r ∣ s) :
   rw [hbij, Nat.sum_div_divisors (s / r) (fun e => (moebius e : ℝ)), moebius_div_collapse]
   by_cases h : s = r
   · simp [h, Nat.div_self hr1]
-  · rw [if_neg h, if_neg]
+  · rw [ite_eq_right h, ite_eq_right]
     intro hc
     exact h (by rw [← Nat.div_mul_cancel hrs, hc, one_mul])
 
@@ -2337,7 +2337,7 @@ theorem moebius_inversion_multiples (R : Finset ℕ)
       constructor
       · rintro ⟨_, hrd, hdr⟩; exact ⟨⟨hdr, by have := hR0 r hr; omega⟩, hrd⟩
       · rintro ⟨⟨hdr, _⟩, hrd⟩; exact ⟨hRdc r hr d hdr, hrd, hdr⟩
-    rw [hset, ← Finset.sum_mul, inner_moebius_collapse r r (hR0 r hr) dvd_rfl, if_pos rfl, one_mul]
+    rw [hset, ← Finset.sum_mul, inner_moebius_collapse r r (hR0 r hr) dvd_rfl, ite_eq_left rfl, one_mul]
   · -- s ≠ r terms vanish
     intro s hs hsr
     rw [← Finset.sum_mul]
@@ -2348,7 +2348,7 @@ theorem moebius_inversion_multiples (R : Finset ℕ)
         constructor
         · rintro ⟨_, hrd, hds⟩; exact ⟨⟨hds, by have := hR0 s hs; omega⟩, hrd⟩
         · rintro ⟨⟨hds, _⟩, hrd⟩; exact ⟨hRdc s hs d hds, hrd, hds⟩
-      rw [hset, inner_moebius_collapse r s (hR0 s hs) hrs, if_neg hsr, zero_mul]
+      rw [hset, inner_moebius_collapse r s (hR0 s hs) hrs, ite_eq_right hsr, zero_mul]
     · -- r ∤ s: filter empty
       have : R.filter (fun d => r ∣ d ∧ d ∣ s) = ∅ := by
         rw [Finset.filter_eq_empty_iff]

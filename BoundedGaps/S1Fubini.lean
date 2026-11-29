@@ -55,7 +55,7 @@ theorem isClosed_simplex_scaled (k : ℕ) (r : ℝ) : IsClosed (Sieve.simplex_sc
   rw [heq]
   refine IsClosed.inter (isClosed_iInter fun i => ?_) ?_
   · exact isClosed_le continuous_const (continuous_apply i)
-  · exact isClosed_le (continuous_finset_sum _ fun i _ => continuous_apply i) continuous_const
+  · exact isClosed_le (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const
 
 /-- For a nonneg budget `r ≥ 0`, the budget simplex is compact (closed and bounded by `r`). -/
 theorem isCompact_simplex_scaled (k : ℕ) (r : ℝ) (hr : 0 ≤ r) :
@@ -144,15 +144,15 @@ theorem simplex_scaled_fubini_head {n : ℕ} (a : ℝ) (ha : 0 ≤ a)
         funext s
         rw [Set.indicator_apply, Set.indicator_apply]
         by_cases hs : s ∈ Sieve.simplex_scaled n (a - ti)
-        · rw [if_pos ((insertNth_zero_mem_simplex_scaled ti a s).mpr ⟨hti.1, hs⟩), if_pos hs]
-        · rw [if_neg (fun hm => hs ((insertNth_zero_mem_simplex_scaled ti a s).mp hm).2),
-              if_neg hs]
+        · rw [ite_eq_left ((insertNth_zero_mem_simplex_scaled ti a s).mpr ⟨hti.1, hs⟩), ite_eq_left hs]
+        · rw [ite_eq_right (fun hm => hs ((insertNth_zero_mem_simplex_scaled ti a s).mp hm).2),
+              ite_eq_right hs]
       rw [hfun, MeasureTheory.integral_indicator (isClosed_simplex_scaled n (a - ti)).measurableSet]
     · rw [Set.indicator_of_notMem hti]
       have hz : ∀ s, (Sieve.simplex_scaled (n + 1) a).indicator G
           ((0 : Fin (n + 1)).insertNth ti s) = 0 := by
         intro s
-        rw [Set.indicator_apply, if_neg]
+        rw [Set.indicator_apply, ite_eq_right]
         intro hm
         obtain ⟨h0, hsmem⟩ := (insertNth_zero_mem_simplex_scaled ti a s).mp hm
         have hsum0 : (0:ℝ) ≤ ∑ j, s j := Finset.sum_nonneg (fun j _ => hsmem.1 j)
@@ -184,7 +184,7 @@ theorem simplex_scaled_integral_prod_eq_simplexInt :
       rfl
   | (k + 1), g, hg, a, ha => by
       have hGcont : Continuous (fun t : Fin (k + 1) → ℝ => ∏ i, g i (t i)) :=
-        continuous_finset_prod Finset.univ (fun i _ => (hg i).comp (continuous_apply i))
+        continuous_finsetProd Finset.univ (fun i _ => (hg i).comp (continuous_apply i))
       rw [simplex_scaled_fubini_head a ha (fun t => ∏ i, g i (t i)) hGcont]
       have hrhs : simplexInt (k + 1) g a
           = ∫ ti in Set.Icc (0:ℝ) a, g 0 ti * simplexInt k (fun j => g j.succ) (a - ti) := by

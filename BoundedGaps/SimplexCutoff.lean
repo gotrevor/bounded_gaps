@@ -46,7 +46,7 @@ lemma chi_nonneg (k n : ℕ) (t : Fin k → ℝ) : 0 ≤ chi k n t := by
 lemma chi_le_one (k n : ℕ) (t : Fin k → ℝ) : chi k n t ≤ 1 := by
   unfold chi
   apply mul_le_one₀
-  · exact Finset.prod_le_one (fun i _ => Real.smoothTransition.nonneg _)
+  · exact Finset.prod_le_one₀ (fun i _ => Real.smoothTransition.nonneg _)
       (fun i _ => Real.smoothTransition.le_one _)
   · exact Real.smoothTransition.nonneg _
   · exact Real.smoothTransition.le_one _
@@ -57,10 +57,10 @@ lemma chi_smooth (k n : ℕ) : ContDiff ℝ ∞ (chi k n) := by
   · apply contDiff_prod
     intro i _
     exact (Real.smoothTransition.contDiff (n := ⊤)).comp
-      (contDiff_const.mul (contDiff_apply ℝ ℝ i))
+      (contDiff_const.mul (contDiff_apply ℝ (fun _ => ℝ) i))
   · exact (Real.smoothTransition.contDiff (n := ⊤)).comp
       (contDiff_const.mul (contDiff_const.sub
-        (ContDiff.sum fun j _ => contDiff_apply ℝ ℝ j)))
+        (ContDiff.sum fun j _ => contDiff_apply ℝ (fun _ => ℝ) j)))
 
 /-- The cutoff is supported in the simplex: if `χ_n t ≠ 0` then `t ∈ simplex k`. -/
 lemma chi_support_subset (k n : ℕ) : Function.support (chi k n) ⊆ simplex k := by

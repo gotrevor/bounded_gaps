@@ -125,11 +125,11 @@ theorem mkF_eps_denominator_poly {k : ℕ} {ε : ℝ} (hε : 0 ≤ ε) (P : Poly
       exact Finset.prod_congr rfl (fun i _ => by rw [Pi.add_apply, pow_add])]
     ring
   simp_rw [hsq]
-  rw [MeasureTheory.integral_finset_sum _ (fun p _ =>
-    MeasureTheory.integrable_finset_sum _ (fun q _ =>
+  rw [MeasureTheory.integral_finsetSum _ (fun p _ =>
+    MeasureTheory.integrable_finsetSum _ (fun q _ =>
       monomial_integrableOn_eps ε (p.1 + q.1) ((p.2 : ℝ) * (q.2 : ℝ))))]
   refine Finset.sum_congr rfl (fun p _ => ?_)
-  rw [MeasureTheory.integral_finset_sum _ (fun q _ =>
+  rw [MeasureTheory.integral_finsetSum _ (fun q _ =>
     monomial_integrableOn_eps ε (p.1 + q.1) ((p.2 : ℝ) * (q.2 : ℝ)))]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [MeasureTheory.integral_const_mul, monomialIntegral_eps k hε (p.1 + q.1)]
@@ -169,7 +169,7 @@ theorem dirichlet_affine_slack_std {n : ℕ} (a : Fin n → ℕ) (β : ℕ) (ε 
     refine Finset.sum_congr rfl (fun m _ => ?_)
     simp only [mul_pow]; ring
   rw [MeasureTheory.setIntegral_congr_fun (isClosed_simplex n).measurableSet hexp,
-      MeasureTheory.integral_finset_sum _ (fun m _ => simplexIntegrable (by fun_prop))]
+      MeasureTheory.integral_finsetSum _ (fun m _ => simplexIntegrable (by fun_prop))]
   refine Finset.sum_congr rfl (fun m _ => ?_)
   rw [MeasureTheory.integral_const_mul, dirichletSlack_eq a (β - m)]
 
@@ -248,7 +248,7 @@ lemma inner_eq_eps {n : ℕ} {ε : ℝ} (hε0 : 0 ≤ ε) (P : PolynomialSieveWe
     simp only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
     ring
   rw [MeasureTheory.setIntegral_congr_fun measurableSet_Icc hpt,
-      MeasureTheory.integral_finset_sum _ (fun p _ =>
+      MeasureTheory.integral_finsetSum _ (fun p _ =>
         ((Continuous.continuousOn (by fun_prop)).integrableOn_compact isCompact_Icc))]
   refine Finset.sum_congr rfl (fun p _ => ?_)
   rw [MeasureTheory.integral_const_mul, int_pow_Icc (p.1 i) _ hT]
@@ -286,10 +286,10 @@ lemma Ji_bridge_eps {n : ℕ} {ε : ℝ} (hε0 : 0 ≤ ε) (P : PolynomialSieveW
       (simplex_shrunk n ε) := fun s hs => by dsimp only; rw [inner_eq_eps hε0 P i hs]
   rw [MeasureTheory.setIntegral_congr_fun (isClosed_simplex_shrunk n ε).measurableSet hsq_eq]
   simp_rw [sq, Finset.sum_mul_sum]
-  rw [MeasureTheory.integral_finset_sum _ (fun p _ =>
-    MeasureTheory.integrable_finset_sum _ (fun q _ => simplexShrunkIntegrable hε0 (by fun_prop)))]
+  rw [MeasureTheory.integral_finsetSum _ (fun p _ =>
+    MeasureTheory.integrable_finsetSum _ (fun q _ => simplexShrunkIntegrable hε0 (by fun_prop)))]
   refine Finset.sum_congr rfl (fun p _ => ?_)
-  rw [MeasureTheory.integral_finset_sum _ (fun q _ => simplexShrunkIntegrable hε0 (by fun_prop))]
+  rw [MeasureTheory.integral_finsetSum _ (fun q _ => simplexShrunkIntegrable hε0 (by fun_prop))]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   have hp1 : ((p.1 i : ℝ) + 1) ≠ 0 := by positivity
   have hq1 : ((q.1 i : ℝ) + 1) ≠ 0 := by positivity
