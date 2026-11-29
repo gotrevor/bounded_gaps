@@ -177,7 +177,7 @@ lemma toFun_contDiff (P : PolynomialSieveWeight k) : ContDiff ℝ ∞ P.toFun :=
   apply contDiff_const.mul
   apply contDiff_prod
   intro i _
-  exact (contDiff_apply ℝ ℝ i).pow _
+  exact (contDiff_apply ℝ (fun _ => ℝ) i).pow _
 
 lemma toFun_continuous (P : PolynomialSieveWeight k) : Continuous P.toFun :=
   (toFun_contDiff P).continuous
@@ -436,8 +436,10 @@ lemma J_i_tendsto {m : ℕ} (P : PolynomialSieveWeight (m+1)) (i : Fin (m+1)) :
       have key := intervalIntegral.continuous_parametric_primitive_of_continuous
         (μ := (volume : Measure ℝ)) (a₀ := (0:ℝ))
         (f := fun (s : Fin m → ℝ) (ti : ℝ) => Fapprox P n (i.insertNth ti s)) hcont
-      exact key.comp (continuous_id.prodMk
-        (continuous_const.sub (continuous_finset_sum _ fun j _ => continuous_apply j)))
+      have hsl : Continuous (fun s : Fin m → ℝ => (s, 1 - ∑ j, s j)) :=
+        continuous_id.prodMk (Continuous.sub (f := fun _ => (1:ℝ)) (g := fun s : Fin m → ℝ => ∑ j, s j)
+          continuous_const (continuous_finsetSum _ fun j _ => continuous_apply j))
+      simpa only [Function.comp_def] using key.comp hsl
     refine AEStronglyMeasurable.pow ?_ 2
     refine (hg.aestronglyMeasurable).congr ?_
     refine (ae_restrict_iff' (isCompact_simplex m).isClosed.measurableSet).mpr
@@ -483,7 +485,7 @@ lemma numer_tendsto (P : PolynomialSieveWeight k) :
   | zero => simp only [mkF_numerator]; exact tendsto_const_nhds
   | succ m =>
     simp only [mkF_numerator_eq_sum_J_i]
-    exact tendsto_finset_sum _ fun i _ => J_i_tendsto P i
+    exact tendsto_finsetSum _ fun i _ => J_i_tendsto P i
 
 
 
@@ -633,14 +635,14 @@ theorem simplex_fubini {n : ℕ} (i : Fin (n + 1)) (G : (Fin (n + 1) → ℝ) �
       funext ti
       rw [Set.indicator_apply, Set.indicator_apply]
       by_cases hti : ti ∈ Set.Icc (0:ℝ) (1 - ∑ j, s j)
-      · rw [if_pos ((hiff ti).mpr hti), if_pos hti]
-      · rw [if_neg (fun hm => hti ((hiff ti).mp hm)), if_neg hti]
+      · rw [ite_eq_left ((hiff ti).mpr hti), ite_eq_left hti]
+      · rw [ite_eq_right (fun hm => hti ((hiff ti).mp hm)), ite_eq_right hti]
     dsimp only
     rw [hfun, MeasureTheory.integral_indicator measurableSet_Icc]
   · rw [Set.indicator_of_notMem hs]
     have hzero : ∀ ti, (simplex (n + 1)).indicator G (i.insertNth ti s) = 0 := by
       intro ti
-      rw [Set.indicator_apply, if_neg]
+      rw [Set.indicator_apply, ite_eq_right]
       intro hm
       exact hs (insertNth_mem_simplex_forward i hm).2.1
     simp only [hzero, integral_zero]
@@ -648,10 +650,11 @@ theorem simplex_fubini {n : ℕ} (i : Fin (n + 1)) (G : (Fin (n + 1) → ℝ) �
 /-- Continuity of the slack-monomial integrand. -/
 lemma slackMonomial_continuous {k : ℕ} (α : Fin k → ℕ) (β : ℕ) :
     Continuous (fun t : Fin k → ℝ => (∏ i, t i ^ α i) * (1 - ∑ i, t i) ^ β) := by
-  apply Continuous.mul
-  · exact continuous_finset_prod _ (fun i _ => (continuous_apply i).pow _)
-  · exact ((continuous_const.sub (continuous_finset_sum _
-      (fun i _ => continuous_apply i))).pow _)
+  apply Continuous.mul (f := fun t : Fin k → ℝ => ∏ i, t i ^ α i)
+      (g := fun t : Fin k → ℝ => (1 - ∑ i, t i) ^ β)
+  · exact continuous_finsetProd _ (fun i _ => (continuous_apply i).pow _)
+  · exact (Continuous.sub (f := fun _ => (1:ℝ)) (g := fun t : Fin k → ℝ => ∑ i, t i) continuous_const
+      (continuous_finsetSum _ (fun i _ => continuous_apply i))).pow _
 
 /-- **Master lemma**: the k-dim Dirichlet integral with slack. -/
 theorem dirichlet_slack {k : ℕ} (α : Fin k → ℕ) (β : ℕ) :
@@ -742,13 +745,13 @@ lemma denom_bridge {k : ℕ} (P : PolynomialSieveWeight k) :
       exact Finset.prod_congr rfl (fun i _ => by rw [Pi.add_apply, pow_add])]
     ring
   simp_rw [hsq]
-  rw [MeasureTheory.integral_finset_sum _ (fun p _ =>
-    MeasureTheory.integrable_finset_sum _ (fun q _ =>
+  rw [MeasureTheory.integral_finsetSum _ (fun p _ =>
+    MeasureTheory.integrable_finsetSum _ (fun q _ =>
       monomial_integrableOn (p.1 + q.1) ((p.2 : ℝ) * (q.2 : ℝ))))]
   rw [polynomialMaynardDenominator]
   push_cast
   refine Finset.sum_congr rfl (fun p _ => ?_)
-  rw [MeasureTheory.integral_finset_sum _ (fun q _ =>
+  rw [MeasureTheory.integral_finsetSum _ (fun q _ =>
     monomial_integrableOn (p.1 + q.1) ((p.2 : ℝ) * (q.2 : ℝ)))]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [MeasureTheory.integral_const_mul, monomialIntegral_eq]
@@ -786,7 +789,7 @@ lemma inner_eq {n : ℕ} (P : PolynomialSieveWeight (n + 1)) (i : Fin (n + 1))
     simp only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
     ring
   rw [MeasureTheory.setIntegral_congr_fun measurableSet_Icc hpt,
-      MeasureTheory.integral_finset_sum _ (fun p _ =>
+      MeasureTheory.integral_finsetSum _ (fun p _ =>
         ((Continuous.continuousOn (by fun_prop)).integrableOn_compact isCompact_Icc))]
   refine Finset.sum_congr rfl (fun p _ => ?_)
   rw [MeasureTheory.integral_const_mul, int_pow_Icc (p.1 i) _ hT]
@@ -811,10 +814,10 @@ lemma Ji_bridge {n : ℕ} (P : PolynomialSieveWeight (n + 1)) (i : Fin (n + 1)) 
       (simplex n) := fun s hs => by dsimp only; rw [inner_eq P i hs]
   rw [MeasureTheory.setIntegral_congr_fun (isClosed_simplex n).measurableSet hsq_eq]
   simp_rw [sq, Finset.sum_mul_sum]
-  rw [MeasureTheory.integral_finset_sum _ (fun p _ =>
-    MeasureTheory.integrable_finset_sum _ (fun q _ => simplexIntegrable (by fun_prop)))]
+  rw [MeasureTheory.integral_finsetSum _ (fun p _ =>
+    MeasureTheory.integrable_finsetSum _ (fun q _ => simplexIntegrable (by fun_prop)))]
   refine Finset.sum_congr rfl (fun p _ => ?_)
-  rw [MeasureTheory.integral_finset_sum _ (fun q _ => simplexIntegrable (by fun_prop))]
+  rw [MeasureTheory.integral_finsetSum _ (fun q _ => simplexIntegrable (by fun_prop))]
   refine Finset.sum_congr rfl (fun q _ => ?_)
   have hp1 : ((p.1 i : ℝ) + 1) ≠ 0 := by positivity
   have hq1 : ((q.1 i : ℝ) + 1) ≠ 0 := by positivity

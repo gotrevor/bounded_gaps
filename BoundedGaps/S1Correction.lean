@@ -340,7 +340,7 @@ theorem abs_yLambda_le_level (R : Finset ℕ) (F : ℝ → ℝ) (N d : ℕ) (C :
     have hφpos : (0:ℝ) < (Nat.totient s : ℝ) := by
       have := Nat.totient_pos.mpr (by omega : 0 < s); exact_mod_cast this
     by_cases hsN : s ≤ N
-    · rw [if_pos hsN, abs_mul, abs_div, abs_of_pos hφpos]
+    · rw [ite_eq_left hsN, abs_mul, abs_div, abs_of_pos hφpos]
       have hmu : |(moebius (s / d) : ℝ)| ≤ 1 := by
         exact_mod_cast ArithmeticFunction.abs_moebius_le_one
       have hφ1 : (1:ℝ) ≤ (Nat.totient s : ℝ) := by
@@ -351,7 +351,7 @@ theorem abs_yLambda_le_level (R : Finset ℕ) (F : ℝ → ℝ) (N d : ℕ) (C :
             · exact hC _
         _ = C := by ring
     · -- s > N : log s / log N > 1, so F = 0
-      rw [if_neg hsN]
+      rw [ite_eq_right hsN]
       have hsgt : (N : ℝ) < (s : ℝ) := by exact_mod_cast (by omega : N < s)
       have hlogs : Real.log N < Real.log s :=
         Real.log_lt_log (by exact_mod_cast (by omega : 0 < N)) hsgt
@@ -423,14 +423,14 @@ theorem sum_abs_yLambda_le_level (R : Finset ℕ) (F : ℝ → ℝ) (N : ℕ) (C
       ≤ (if d ≤ N then C * (N : ℝ) ^ 2 else 0) := by
     intro d hd
     by_cases hdN : d ≤ N
-    · rw [if_pos hdN]
+    · rw [ite_eq_left hdN]
       refine le_trans (abs_yLambda_le_level R F N d C hN hC hFcut hR1) ?_
       have hdNr : (d : ℝ) ≤ (N : ℝ) := by exact_mod_cast hdN
       calc (d : ℝ) * C * (N : ℝ) ≤ (N : ℝ) * C * (N : ℝ) := by
             apply mul_le_mul_of_nonneg_right _ (by positivity)
             exact mul_le_mul_of_nonneg_right hdNr hC0
         _ = C * (N : ℝ) ^ 2 := by ring
-    · rw [if_neg hdN, yLambda_eq_zero_of_gt_level R F N d hN (by omega) hFcut hR1, abs_zero]
+    · rw [ite_eq_right hdN, yLambda_eq_zero_of_gt_level R F N d hN (by omega) hFcut hR1, abs_zero]
   calc ∑ d ∈ R, |S1YSpace.yLambda R F (Real.log N) d|
       ≤ ∑ d ∈ R, (if d ≤ N then C * (N : ℝ) ^ 2 else 0) := Finset.sum_le_sum key
     _ = ∑ d ∈ R.filter (fun d => d ≤ N), C * (N : ℝ) ^ 2 := (Finset.sum_filter _ _).symm
@@ -707,7 +707,7 @@ theorem diag_weight_le_prod {k : ℕ} (s : Fin k → Finset ℕ) (f : Fin k → 
     exact Finset.prod_congr rfl (fun i _ => abs_mul _ _)
   simp_rw [h2]
   rw [← Finset.prod_univ_sum (fun i => s i ×ˢ s i) (fun i q => |f i q.1| * |f i q.2|)]
-  refine Finset.prod_le_prod (fun i _ => ?_) (fun i _ => ?_)
+  refine Finset.prod_le_prod₀ (fun i _ => ?_) (fun i _ => ?_)
   · positivity
   · rw [sq, Finset.sum_mul_sum]
     exact le_of_eq (Finset.sum_product (s i) (s i) (fun j => |f i j.1| * |f i j.2|))
@@ -740,7 +740,7 @@ theorem diag_weight_yLambda_le_poly {k : ℕ} (Fs : Fin k → ℝ → ℝ) (Rset
     have hsum0 : 0 ≤ ∑ d ∈ Rset i, |S1YSpace.yLambda (Rset i) (Fs i) (Real.log N) d| :=
       Finset.sum_nonneg (fun _ _ => abs_nonneg _)
     exact pow_le_pow_left₀ hsum0 hsum 2
-  refine le_trans (Finset.prod_le_prod (fun i _ => by positivity) hbnd) ?_
+  refine le_trans (Finset.prod_le_prod₀ (fun i _ => by positivity) hbnd) ?_
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- **Diagonal correction ≤ diagonal weight (the count-error glue).** If the per-tuple "error"

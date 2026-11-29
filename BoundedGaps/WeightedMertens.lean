@@ -772,7 +772,7 @@ theorem weighted_mertens_sq {F : ℝ → ℝ} (hF : ContDiff ℝ 1 F) :
       (fun N : ℕ =>
         (∑ n ∈ Finset.Icc 1 N, gMoebiusSqTotient n * F (Real.log n / Real.log N) ^ 2) / Real.log N)
       atTop (nhds (∫ u in (0 : ℝ)..1, F u ^ 2)) :=
-  weighted_mertens_of_contDiff (hF.pow 2)
+  weighted_mertens_of_contDiff (F := fun u => F u ^ 2) (hF.pow 2)
 
 /-! ## General weighted Mertens (arbitrary weight `g` with base log-density `c`)
 
@@ -1130,7 +1130,7 @@ theorem weighted_mertens_coprime_sq {W : ℕ} {F : ℝ → ℝ} (hF : ContDiff �
         (∑ n ∈ Finset.Icc 1 N, gMuSqTotientCoprime W n * F (Real.log n / Real.log N) ^ 2)
           / Real.log N)
       atTop (nhds ((W.totient : ℝ) / W * ∫ u in (0 : ℝ)..1, F u ^ 2)) :=
-  weighted_mertens_general_of_contDiff (hF.pow 2) hBaseW
+  weighted_mertens_general_of_contDiff (F := fun u => F u ^ 2) (hF.pow 2) hBaseW
 
 
 /-- **Connector: the `gMuSqTotientCoprime`-sum is the `(μ²/φ)`-sum over the squarefree, `W`-coprime
@@ -1146,13 +1146,13 @@ theorem gMuSqTotientCoprime_sum_eq_filter (N W : ℕ) (G : ℕ → ℝ) :
   unfold gMuSqTotientCoprime
   by_cases hcop : Nat.Coprime n W
   · by_cases hsf : Squarefree n
-    · rw [if_pos hcop, if_pos ⟨hsf, hcop⟩]
+    · rw [ite_eq_left hcop, ite_eq_left ⟨hsf, hcop⟩]
       simp [BoundedGaps.SingularSeries.gMoebiusSqTotient_apply]
-    · rw [if_pos hcop, if_neg (by tauto)]
+    · rw [ite_eq_left hcop, ite_eq_right (by tauto)]
       rw [BoundedGaps.SingularSeries.gMoebiusSqTotient_apply,
         ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsf]
       simp
-  · rw [if_neg hcop, if_neg (by tauto)]
+  · rw [ite_eq_right hcop, ite_eq_right (by tauto)]
     ring
 
 /-- **Path-Y `s1` diagonal main term over the real sieve index set → `(φ(W)/W)·∫F²`.** Combining

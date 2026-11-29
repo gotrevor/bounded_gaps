@@ -51,11 +51,12 @@ theorem s1_yr_mainTerm_eq_mkF_denominator_decomp (k J : ℕ) (c : Fin J → ℝ)
   -- continuity / integrability scaffolding
   have cont_term : ∀ (j j' : Fin J),
       Continuous (fun t : Fin k → ℝ => c j * c j' * ∏ i, (Fs j i (t i) * Fs j' i (t i))) :=
-    fun j j' => continuous_const.mul (continuous_finset_prod _
-      (fun i _ => ((hcont j i).mul (hcont j' i)).comp (continuous_apply i)))
+    fun j j' => Continuous.mul (f := fun _ => c j * c j')
+      (g := fun t : Fin k → ℝ => ∏ i, (Fs j i (t i) * Fs j' i (t i))) continuous_const
+      (continuous_finsetProd _ (fun i _ => ((hcont j i).mul (hcont j' i)).comp (continuous_apply i)))
   have cont_inner : ∀ (j : Fin J),
       Continuous (fun t : Fin k → ℝ => ∑ j', c j * c j' * ∏ i, (Fs j i (t i) * Fs j' i (t i))) :=
-    fun j => continuous_finset_sum _ (fun j' _ => cont_term j j')
+    fun j => continuous_finsetSum _ (fun j' _ => cont_term j j')
   have hInt_term : ∀ (j j' : Fin J),
       IntegrableOn (fun t : Fin k → ℝ => c j * c j' * ∏ i, (Fs j i (t i) * Fs j' i (t i)))
         (Sieve.simplex k) :=
@@ -116,13 +117,13 @@ theorem s1_yr_mainTerm_eq_mkF_denominator_decomp (k J : ℕ) (c : Fin J → ℝ)
     show (∫ t in Sieve.simplex k, (∑ j, c j * ∏ i, Fs j i (t i)) ^ 2) = _
     rw [MeasureTheory.setIntegral_congr_fun (Sieve.isClosed_simplex k).measurableSet
         (fun t _ => hsq t),
-      MeasureTheory.integral_finset_sum _ (fun j _ => hInt_inner j)]
+      MeasureTheory.integral_finsetSum _ (fun j _ => hInt_inner j)]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     show (∫ t in Sieve.simplex k, ∑ j', c j * c j' * ∏ i, (Fs j i (t i) * Fs j' i (t i)))
         = ∑ j', c j * c j' * ∫ t in Sieve.simplex k, ∏ i, (Fs j i (t i) * Fs j' i (t i))
-    rw [MeasureTheory.integral_finset_sum _ (fun j' _ => hInt_term j j')]
+    rw [MeasureTheory.integral_finsetSum _ (fun j' _ => hInt_term j j')]
     exact Finset.sum_congr rfl (fun j' _ => MeasureTheory.integral_const_mul _ _)
   rw [hfun, hlim]
-  exact tendsto_finset_sum _ (fun j _ => tendsto_finset_sum _ (fun j' _ => hconv j j'))
+  exact tendsto_finsetSum _ (fun j _ => tendsto_finsetSum _ (fun j' _ => hconv j j'))
 
 end BoundedGaps.S1MainTermDecomp

@@ -154,7 +154,7 @@ theorem yspace_s1_sieveSum_div_tendsto_primorial {k : ℕ} (Fs : Fin k → ℝ �
           / (Sieve.sieveB W (N : ℝ) ^ k * M))
       atTop (nhds (Sieve.mkF_denominator k (fun t => ∏ i, Fs i (t i)))) := by
   have hW : 1 ≤ W := by
-    rw [hWeq]; exact Finset.one_le_prod' (fun p hp => (hT p hp).one_lt.le)
+    rw [hWeq]; exact Finset.one_le_prod (fun p hp => (hT p hp).one_lt.le)
   refine yspace_s1_sieveSum_div_tendsto Fs H b W M hM hW hFs hsupp hFsupp ?_ hcorr
   rw [hWeq]
   exact BoundedGaps.CoprimeMertens.hBaseW_of_primes_totient T hT h2

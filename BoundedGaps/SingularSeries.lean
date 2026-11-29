@@ -67,11 +67,11 @@ lemma gMoebiusSqTotient_prime_pow {p : ℕ} (hp : p.Prime) (j : ℕ) :
   have hple : (1 : ℕ) ≤ p := hp.one_le
   rcases j with _ | _ | j
   · simp
-  · rw [if_neg (by norm_num), if_pos rfl, pow_one, gMoebiusSqTotient_apply,
+  · rw [ite_eq_right (by norm_num), ite_eq_left rfl, pow_one, gMoebiusSqTotient_apply,
       ArithmeticFunction.moebius_apply_prime hp, Nat.totient_prime hp,
       Nat.cast_sub hple, Nat.cast_one]
     norm_num
-  · rw [if_neg (by omega), if_neg (by omega), gMoebiusSqTotient_apply,
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega), gMoebiusSqTotient_apply,
       ArithmeticFunction.moebius_apply_prime_pow hp (by omega)]
     simp
 
@@ -90,9 +90,9 @@ lemma zeta_mul_gMoebiusSqTotient :
   · simp
   · rw [Finset.sum_range_succ', Finset.sum_range_succ']
     rw [Finset.sum_eq_zero (fun j _ => by
-      rw [gMoebiusSqTotient_prime_pow hp, if_neg (by omega), if_neg (by omega)])]
+      rw [gMoebiusSqTotient_prime_pow hp, ite_eq_right (by omega), ite_eq_right (by omega)])]
     rw [gMoebiusSqTotient_prime_pow hp, gMoebiusSqTotient_prime_pow hp]
-    simp only [if_neg (by norm_num : (0 + 1 : ℕ) ≠ 0)]
+    simp only [ite_eq_right (by norm_num : (0 + 1 : ℕ) ≠ 0)]
     rw [hSelfTotient_apply, Nat.totient_prime_pow hp (Nat.succ_pos i)]
     have hp1 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast hp.one_lt
     have hp0 : (p : ℝ) - 1 ≠ 0 := by linarith
@@ -233,7 +233,7 @@ theorem singular_sum_bounded (N : ℕ) :
     convert h_squarefree_prod.trans h_subset_prod using 1 <;>
       first | rfl | exact Finset.prod_one_add _
   have h_exp : (∏ p ∈ Finset.filter Nat.Prime (Finset.Icc 2 N), (1 + 1 / ((p : ℝ) * (p - 1)))) ≤ Real.exp (∑ p ∈ Finset.filter Nat.Prime (Finset.Icc 2 N), (1 / ((p : ℝ) * (p - 1)))) := by
-    rw [ Real.exp_sum ] ; exact Finset.prod_le_prod ( fun _ _ => by exact add_nonneg zero_le_one <| one_div_nonneg.mpr <| mul_nonneg ( Nat.cast_nonneg _ ) <| sub_nonneg.mpr <| Nat.one_le_cast.mpr <| Nat.Prime.pos <| by aesop ) fun _ _ => by rw [ add_comm ] ; exact Real.add_one_le_exp _;
+    rw [ Real.exp_sum ] ; exact Finset.prod_le_prod₀ ( fun _ _ => by exact add_nonneg zero_le_one <| one_div_nonneg.mpr <| mul_nonneg ( Nat.cast_nonneg _ ) <| sub_nonneg.mpr <| Nat.one_le_cast.mpr <| Nat.Prime.pos <| by aesop ) fun _ _ => by rw [ add_comm ] ; exact Real.add_one_le_exp _;
   have h_sum : (∑ p ∈ Finset.filter Nat.Prime (Finset.Icc 2 N), (1 / ((p : ℝ) * (p - 1)))) ≤ 1 := by
     have h_sum_le : (∑ p ∈ Finset.filter Nat.Prime (Finset.Icc 2 N), (1 / ((p : ℝ) * (p - 1)))) ≤ (∑ k ∈ Finset.Icc 2 N, (1 / ((k : ℝ) * (k - 1)))) := by
       exact Finset.sum_le_sum_of_subset_of_nonneg ( Finset.filter_subset _ _ ) fun _ _ _ => one_div_nonneg.2 <| mul_nonneg ( Nat.cast_nonneg _ ) <| sub_nonneg.2 <| Nat.one_le_cast.2 <| by linarith [ Finset.mem_Icc.1 ‹_› ] ;

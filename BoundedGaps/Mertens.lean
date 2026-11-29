@@ -123,10 +123,7 @@ lemma radical_factor_split {m d p : ℕ} (hm : 0 < m) (hrad : radical m = d)
   refine' ⟨ _, _, _, Nat.div_lt_self hm ( pow_lt_pow_right₀ hp.one_lt ( Nat.pos_of_ne_zero _ ) ) ⟩;
   · refine' dvd_trans hpdvd _;
     exact hrad ▸ radical_dvd_self;
-  · by_contra h_contra;
-    simp_all +decide [ Finset.prod_eq_zero_iff, Nat.factorization_eq_zero_iff ];
-    contrapose! h_contra;
-    exact ⟨ dvd_trans hpdvd ( hrad ▸ radical_dvd_self ), hm.ne' ⟩;
+  · exact hp.factorization_pos_of_dvd hm.ne' (dvd_trans hpdvd (hrad ▸ radical_dvd_self))
   · have h_radical_div : radical (p ^ (Nat.factorization m p) * (m / p ^ (Nat.factorization m p))) = p * radical (m / p ^ (Nat.factorization m p)) := by
       convert radical_mul _ using 1;
       · have hpm : p ∣ m := dvd_trans hpdvd (hrad ▸ radical_dvd_self)
@@ -135,8 +132,8 @@ lemma radical_factor_split {m d p : ℕ} (hm : 0 < m) (hrad : radical m = d)
           rw [radical_pow _ hfp, radical_of_prime hp.prime]; simp
         rw [ h_radical_def ];
       · convert Nat.coprime_iff_isRelPrime.mp ( Nat.Coprime.pow_left _ <| Nat.coprime_ordCompl ( hp ) hm.ne' ) using 1;
-    simp_all +decide [ Nat.mul_div_cancel' ( Nat.ordProj_dvd _ _ ) ];
-    rw [ Nat.mul_div_cancel_left _ hp.pos ];
+    rw [Nat.mul_div_cancel' (Nat.ordProj_dvd _ _), hrad] at h_radical_div
+    rw [h_radical_div, Nat.mul_div_cancel_left _ hp.pos]
   · have h_div : p ∣ m := by
       subst hrad;
       apply_rules [ dvd_trans hpdvd, radical_dvd_self ];
@@ -522,7 +519,7 @@ theorem mertens_first_le (N : ℕ) :
     intro n
     rw [ha_def]
     by_cases hp : n.Prime
-    · simp only [hp, if_true]
+    · simp only [hp, ite_true]
       exact Real.log_nonneg (by exact_mod_cast hp.one_lt.le)
     · simp [hp]
   have hA : ∀ n, ∑ k ∈ Finset.Icc 1 n, a k ≤ Real.log 4 * (n : ℝ) := by
@@ -604,7 +601,7 @@ theorem continuousOn_one_div_x_log_x {N : ℕ} :
     have hx2 : (1 : ℝ) < x := by linarith [hx.1]
     have : Real.log x ≠ 0 := ne_of_gt (Real.log_pos hx2)
     have hxpos : (0 : ℝ) < x := by linarith [hx.1]
-    positivity
+    exact mul_ne_zero hxpos.ne' this
 
 /-- The integral `∫_2^N 1/(x log x) dx = log(log N) − log(log 2)` (for `2 ≤ N`). -/
 theorem integral_one_div_x_log_x {N : ℕ} (hN : 2 ≤ N) :
@@ -1033,7 +1030,7 @@ theorem mertens2_abel (N : ℕ) :
       = if m.Prime then (1 : ℝ) / (m : ℝ) else 0 := by
     intro m
     by_cases hp : m.Prime
-    · simp only [hp, if_true]
+    · simp only [hp, ite_true]
       have hm1 : (1 : ℝ) < m := by exact_mod_cast hp.one_lt
       have hlog : Real.log (m : ℝ) ≠ 0 := ne_of_gt (Real.log_pos hm1)
       have hm0 : (m : ℝ) ≠ 0 := by positivity
@@ -1330,7 +1327,7 @@ theorem continuousOn_log_div_sq {N : ℕ} :
   · intro x hx
     simp only [Set.mem_Icc] at hx
     have : (0 : ℝ) < x := by linarith [hx.1]
-    positivity
+    exact pow_ne_zero 2 this.ne'
 
 /-- `(log x)/x²` is antitone on `[2, N]` (derivative `(1 − 2 log x)/x³ ≤ 0` as `log x ≥ log 2 > ½`). -/
 theorem antitoneOn_log_div_sq {N : ℕ} :
@@ -1451,7 +1448,7 @@ theorem prod_euler_le_exp (N : ℕ) :
     ∏ p ∈ (Finset.Icc 2 N).filter Nat.Prime, (1 + 1 / ((p : ℝ) - 1))
       ≤ Real.exp (∑ p ∈ (Finset.Icc 2 N).filter Nat.Prime, 1 / ((p : ℝ) - 1)) := by
   rw [Real.exp_sum]
-  apply Finset.prod_le_prod
+  apply Finset.prod_le_prod₀
   · intro p hp
     rw [Finset.mem_filter, Finset.mem_Icc] at hp
     have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.1.1

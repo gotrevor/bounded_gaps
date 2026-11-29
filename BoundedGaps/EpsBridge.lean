@@ -56,7 +56,7 @@ lemma isClosed_simplexLE (k : ℕ) (B : ℝ) : IsClosed (simplexLE k B) := by
   refine IsClosed.inter ?_ ?_
   · exact isClosed_iInter (fun i => isClosed_Ici.preimage (continuous_apply i))
   · exact isClosed_Iic.preimage
-      (continuous_finset_sum Finset.univ (fun i _ => continuous_apply i))
+      (continuous_finsetSum Finset.univ (fun i _ => continuous_apply i))
 
 lemma convex_simplexLE (k : ℕ) (B : ℝ) : Convex ℝ (simplexLE k B) := by
   intro x hx y hy a b ha hb hab
@@ -147,7 +147,7 @@ lemma chiB_nonneg (k n : ℕ) (B : ℝ) (t : Fin k → ℝ) : 0 ≤ chiB k n B t
 
 lemma chiB_le_one (k n : ℕ) (B : ℝ) (t : Fin k → ℝ) : chiB k n B t ≤ 1 := by
   apply mul_le_one₀
-  · exact Finset.prod_le_one (fun i _ => Real.smoothTransition.nonneg _)
+  · exact Finset.prod_le_one₀ (fun i _ => Real.smoothTransition.nonneg _)
       (fun i _ => Real.smoothTransition.le_one _)
   · exact Real.smoothTransition.nonneg _
   · exact Real.smoothTransition.le_one _
@@ -157,10 +157,10 @@ lemma chiB_smooth (k n : ℕ) (B : ℝ) : ContDiff ℝ ∞ (chiB k n B) := by
   · apply contDiff_prod
     intro i _
     exact (Real.smoothTransition.contDiff (n := ⊤)).comp
-      (contDiff_const.mul (contDiff_apply ℝ ℝ i))
+      (contDiff_const.mul (contDiff_apply ℝ (fun _ => ℝ) i))
   · exact (Real.smoothTransition.contDiff (n := ⊤)).comp
       (contDiff_const.mul (contDiff_const.sub
-        (ContDiff.sum fun j _ => contDiff_apply ℝ ℝ j)))
+        (ContDiff.sum fun j _ => contDiff_apply ℝ (fun _ => ℝ) j)))
 
 /-- The cutoff is supported in the `B`-simplex. -/
 lemma chiB_support_subset (k n : ℕ) (B : ℝ) :
@@ -364,8 +364,11 @@ lemma J_i_eps_tendsto {n : ℕ} {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1)
       have key := intervalIntegral.continuous_parametric_primitive_of_continuous
         (μ := (volume : Measure ℝ)) (a₀ := (0:ℝ))
         (f := fun (s : Fin n → ℝ) (ti : ℝ) => FapproxEps P ε m (i.insertNth ti s)) hcont
-      exact key.comp (continuous_id.prodMk
-        (continuous_const.sub (continuous_finset_sum _ fun j _ => continuous_apply j)))
+      have hsl : Continuous (fun s : Fin n → ℝ => (s, 1 + ε - ∑ j, s j)) :=
+        continuous_id.prodMk (Continuous.sub (f := fun _ => (1 + ε : ℝ))
+          (g := fun s : Fin n → ℝ => ∑ j, s j)
+          continuous_const (continuous_finsetSum _ fun j _ => continuous_apply j))
+      simpa only [Function.comp_def] using key.comp hsl
     refine AEStronglyMeasurable.pow ?_ 2
     refine (hg.aestronglyMeasurable).congr ?_
     refine (ae_restrict_iff' (isClosed_simplex_shrunk n ε).measurableSet).mpr
@@ -414,7 +417,7 @@ lemma numerEps_tendsto {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (P : Polynom
   | zero => simp only [mkF_eps_numerator]; exact tendsto_const_nhds
   | succ m =>
     simp only [mkF_eps_numerator_eq_sum_J_i_eps]
-    exact tendsto_finset_sum _ fun i _ => J_i_eps_tendsto hε0 hε1 P i
+    exact tendsto_finsetSum _ fun i _ => J_i_eps_tendsto hε0 hε1 P i
 
 /-! ## `Mk_eps ≥ MkF_eps P.toFun` -/
 

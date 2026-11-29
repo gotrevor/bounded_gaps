@@ -126,19 +126,19 @@ theorem pair_offdiag_le_sum_primes {k : ℕ} (T : Finset (Fin k → ℕ × ℕ))
           (if q ∣ Nat.lcm (P i).1 (P i).2 ∧ q ∣ Nat.lcm (P j).1 (P j).2 then w P else 0) := by
         intro q _
         by_cases hc : q ∣ Nat.lcm (P i).1 (P i).2 ∧ q ∣ Nat.lcm (P j).1 (P j).2
-        · rw [if_pos hc]; exact hw P hP
-        · rw [if_neg hc]
+        · rw [ite_eq_left hc]; exact hw P hP
+        · rw [ite_eq_right hc]
       have hsingle := Finset.single_le_sum hnn hpPs
       beta_reduce at hsingle
-      rwa [if_pos ⟨hpa, hpb⟩] at hsingle
+      rwa [ite_eq_left ⟨hpa, hpb⟩] at hsingle
     refine le_trans (Finset.sum_le_sum fun P hP =>
         hterm P (Finset.mem_filter.mp hP).1 (Finset.mem_filter.mp hP).2) ?_
     refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) ?_
     intro P _ _
     refine Finset.sum_nonneg (fun q _ => ?_)
     by_cases hc : q ∣ Nat.lcm (P i).1 (P i).2 ∧ q ∣ Nat.lcm (P j).1 (P j).2
-    · rw [if_pos hc]; exact hw P ‹_›
-    · rw [if_neg hc]
+    · rw [ite_eq_left hc]; exact hw P ‹_›
+    · rw [ite_eq_right hc]
   refine le_trans key (le_of_eq ?_)
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun p _ => ?_)
@@ -451,7 +451,7 @@ theorem Gmaj_per_prime_le (R : Finset ℕ) (p : ℕ) (hp : p.Prime)
     rw [Finset.sum_comm, hFdef, Finset.sum_filter]
     refine Finset.sum_congr rfl (fun e _ => ?_)
     by_cases he : p ∣ e
-    · simp only [he, if_true]
+    · simp only [he, ite_true]
       exact Finset.sum_congr rfl (fun d _ => Gmaj_symm d e)
     · simp [he]
   have hUB : ∑ d ∈ R, ∑ e ∈ R.filter (fun e => p ∣ Nat.lcm d e), Gmaj d e ≤ First + First := by
@@ -466,11 +466,11 @@ theorem Gmaj_per_prime_le (R : Finset ℕ) (p : ℕ) (hp : p.Prime)
           have h2 : 0 ≤ (if p ∣ e then Gmaj d e else 0) := by
             by_cases he : p ∣ e <;> simp [he, Gmaj_nonneg]
           by_cases hl : p ∣ Nat.lcm d e
-          · rw [if_pos hl]
+          · rw [ite_eq_left hl]
             rcases (hiff d e).mp hl with hd | he
-            · rw [if_pos hd]; linarith
-            · rw [if_pos he]; linarith
-          · rw [if_neg hl]; linarith
+            · rw [ite_eq_left hd]; linarith
+            · rw [ite_eq_left he]; linarith
+          · rw [ite_eq_right hl]; linarith
       _ = First + First := by
           nth_rewrite 1 [← hpiece1]
           nth_rewrite 1 [← hpiece2]
