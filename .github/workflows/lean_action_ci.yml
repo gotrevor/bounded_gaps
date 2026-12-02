@@ -13,9 +13,27 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # Pinned to 24.04 (not ubuntu-latest): doc-gen4's peak memory sits right at the standard
+    # runner's 16 GB and OOM'd this job ("resource exhausted (error code: 12, not enough
+    # memory)").  24.04 plus the 8 GB swap below is the recipe that keeps doc-gen4 green in
+    # lean-gallery and tao-collatz.
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v5
+      # Provide our own doc-gen4 headroom instead of inheriting the image's swap, and log the
+      # water line so a future OOM investigation has before-numbers in the log.
+      - name: Add 8 GB swap (doc-gen4 headroom)
+        run: |
+          SWAP=/mnt/swapfile-docs
+          sudo fallocate -l 8G "$SWAP" 2>/dev/null || { SWAP=/swapfile-docs; sudo fallocate -l 8G "$SWAP"; }
+          sudo chmod 600 "$SWAP"
+          sudo mkswap "$SWAP"
+          sudo swapon "$SWAP"
+          swapon --show
+          free -h
       - uses: leanprover/lean-action@v1
+      # docgen-action builds API docs on every push (any branch) but skips them on
+      # pull_request events, so a branch push is what exercises doc-gen4.  @v1 has no
+      # `deploy` input: it deploys to Pages on every push.
       - uses: leanprover-community/docgen-action@v1
