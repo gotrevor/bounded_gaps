@@ -34,8 +34,6 @@ jobs:
           free -h
       - uses: leanprover/lean-action@v1
       # docgen-action builds API docs on every push (any branch) but skips them on
-      # pull_request events.  Deploy only from master, so a branch push test-builds the docs
-      # without publishing them.
+      # pull_request events, so a branch push is what exercises doc-gen4.  @v1 has no
+      # `deploy` input: it deploys to Pages on every push.
       - uses: leanprover-community/docgen-action@v1
-        with:
-          deploy: ${{ github.ref == 'refs/heads/master' }}
